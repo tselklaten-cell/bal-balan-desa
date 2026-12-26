@@ -8,25 +8,35 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Ambil project
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Siapkan Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
+      - name: Extract project ZIP
+        run: |
+          mkdir project
+          unzip -o "BalBalanDesa_Project_by_Mas_Rofiq_APK_Build_and_Server (1)(2).zip" -d project
+          find project -name gradlew -type f
+
       - name: Build APK
         run: |
-          if [ -d "BalBalanDesa_Android" ]; then
-            cd BalBalanDesa_Android
+          GRADLE_FILE=$(find project -name gradlew -type f | head -n 1)
+          if [ -z "$GRADLE_FILE" ]; then
+            echo "File gradlew tidak ditemukan"
+            exit 1
           fi
+          PROJECT_DIR=$(dirname "$GRADLE_FILE")
+          cd "$PROJECT_DIR"
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Simpan APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Bal-Balan-Desa-APK
-          path: "**/build/outputs/apk/debug/*.apk"
+          path: project/**/build/outputs/apk/debug/*.apk
