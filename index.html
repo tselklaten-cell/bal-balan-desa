@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>BAL BALAN DESA – Project by Mas Rofiq</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a13;color:#fff;font-family:system-ui,Segoe UI,Arial}#game{position:fixed;inset:0}canvas{display:block}#top{position:fixed;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#10251ddd;border:1px solid #ffffff30;border-radius:14px;padding:9px 14px;z-index:4;box-shadow:0 5px 25px #0006}#score{font-size:22px;font-weight:900;letter-spacing:1px}#clock{font-variant-numeric:tabular-nums;font-weight:800}#hudleft{position:fixed;left:12px;top:12px;z-index:4;background:#10251dcc;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.6}#hudright{position:fixed;right:12px;top:12px;z-index:4;display:flex;gap:7px;flex-direction:column}button,select{border:1px solid #ffffff38;background:#173d2b;color:#fff;border-radius:10px;padding:9px 12px;font-weight:750;font-size:13px}button:active{transform:scale(.96);background:#286846}#banner{position:fixed;left:50%;top:25%;transform:translate(-50%,-50%);font-size:clamp(34px,8vw,76px);font-weight:1000;color:#ffe66b;text-shadow:0 5px 0 #a33,0 8px 25px #000;z-index:5;opacity:0;pointer-events:none;transition:opacity .2s}#menu{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:linear-gradient(120deg,#07170de8,#102d20d9),radial-gradient(circle at 70% 30%,#a7d65a44,transparent 40%)}.panel{width:min(94vw,560px);max-height:92vh;overflow:auto;padding:20px;border:1px solid #ffffff35;border-radius:22px;background:#10251bee;box-shadow:0 20px 70px #0009}.panel h1{margin:0;font-size:clamp(27px,6vw,43px);line-height:1.02;color:#ffe66b}.panel p{color:#d6e8d9;line-height:1.5}.row{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.row>*{flex:1}.panel label{display:block;font-size:12px;color:#c4d8c9;margin-top:12px}.panel select{width:100%;margin-top:5px}#controls{position:fixed;bottom:12px;left:12px;right:12px;z-index:4;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.pad,.actions{display:grid;gap:6px;pointer-events:auto}.pad{grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,43px)}.pad button,.actions button{background:#10251dcc;backdrop-filter:blur(5px);touch-action:none}.pad button{padding:4px;font-size:18px}.actions{grid-template-columns:repeat(2,minmax(60px,75px))}.actions button{min-height:42px;font-size:11px}.hint{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;color:#ffffffa0;z-index:3;white-space:nowrap}@media(min-width:850px){#controls{opacity:.85}.pad button{width:44px}.hint{font-size:12px}}#mpstatus{font-size:12px;color:#b9f4c8;margin-top:8px;min-height:18px}#mpbox{display:none;border:1px solid #ffffff35;border-radius:12px;padding:10px;margin-top:10px}#mpbox input{width:100%;padding:10px;border-radius:8px;border:1px solid #ffffff55;background:#07170d;color:white;margin:5px 0}#mpbox button{margin:4px 2px}#pausecover{display:none;position:fixed;inset:0;background:#0009;z-index:8;place-items:center;font-size:30px;font-weight:900}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="game"></div>
+<div id="top"><span id="home">CIBODAS</span><span id="score">0 - 0</span><span id="away">CIKARET</span><span id="clock">02:00</span></div>
+<div id="hudleft">PEMAIN: <b id="active">BIMA</b><br>STAMINA <span id="stamina">100</span>%<br>ENERGI JURUS <span id="energy">0</span>%</div>
+<div id="hudright"><button id="pause">Ⅱ PAUSE</button><button id="restart">↻ ULANG</button></div>
+<div id="banner">GOOOOL!</div>
+<div id="controls"><div class="pad"><span></span><button data-move="up">▲</button><span></span><button data-move="left">◀</button><button data-move="down">▼</button><button data-move="right">▶</button></div><div class="actions"><button data-act="pass">J OPER</button><button data-act="shoot">K TENDANG</button><button data-act="sprint">SPRINT</button><button data-act="skill">JURUS ⚡</button></div></div>
+<div class="hint">WASD bergerak · Shift sprint · J oper · K tendang · Q jurus · E ganti pemain · P pause</div>
+<div id="pausecover">PERTANDINGAN DIJEDA</div>
+<div id="menu"><div class="panel"><h1>BAL BALAN<br>DESA</h1><div style="margin-top:7px;color:#ffe66b;font-weight:800;letter-spacing:1px">PROJECT BY MAS ROFIQ</div><p><b>Rivalitas Antar Kampung!</b><br>Rebut kemenangan di lapangan desa. Pilih klub dan kondisi lapangan, lalu mulai pertandingan.</p><label>KLUB KAMU<select id="team"><option>FC Kampung Cibodas</option><option>Persibulu Cikaret</option><option>Putra Sukamaju</option><option>PS Garuda Cibinong</option><option>Satria Bojong</option><option>Persikampung Cileungsi</option></select></label><label>LAPANGAN<select id="field"><option>Desa Hijau</option><option>Tanah Coklat</option><option>Becek Habis Hujan</option><option>Tengah Sawah</option><option>Pinggir Sungai</option><option>Tanah Berdebu</option><option>Hujan Deras</option><option>Rumput Liar</option><option>Berbatu</option><option>Permukiman Kampung</option><option>Perbukitan</option><option>Malam 17 Agustus</option></select></label><label>MODE PERMAINAN<select id="mode"><option value="quick">Quick Match</option><option value="career">Mode Karier</option><option value="tournament">Turnamen Antar Desa (8 tim)</option></select></label>
+<label>JURUS SUPER<select id="skillpick"></select></label>
+<div id="progress" style="font-size:12px;margin-top:9px;color:#ffe66b"></div>
+<div class="row"><button id="start">▶ MULAI</button><button id="how">CARA MAIN</button></div>
+<div class="row"><button id="online" type="button">🌐 MULTIPLAYER ONLINE</button></div>
+<div id="onlineinfo" style="display:none;font-size:11px;color:#ffd88a;margin-top:7px">Hubungkan ke server pertandingan. Kedua pemain harus memakai alamat server yang sama.</div>
+<div id="mpbox"><label>ALAMAT SERVER WEBSOCKET (WSS)</label><input id="serverurl" placeholder="wss://alamat-server-kamu"/><label>KODE ROOM (kosongkan untuk membuat room)</label><input id="roomcode" maxlength="6" placeholder="contoh: ABC123"/><div class="row"><button id="mpconnect">BUAT / GABUNG ROOM</button><button id="mpclose">PUTUSKAN</button></div><div id="mpstatus">Belum terhubung.</div></div><p id="howtext" style="display:none;font-size:12px">Gerakkan pemain mendekati bola. K untuk menendang ke gawang lawan, J untuk oper ke rekan, Q untuk Tendangan Geledek jika energi cukup. Pemain biru adalah timmu, merah lawan. Di HP gunakan tombol arah dan tombol aksi.</p><p style="font-size:11px;opacity:.7">Prototype playable • 5 lawan 5 • Three.js</p></div></div>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc8df);scene.fog=new THREE.Fog(0x9bc8df,38,95);
+const camera=new THREE.PerspectiveCamera(54,innerWidth/innerHeight,.1,180);camera.position.set(0,18,25);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.querySelector('#game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xe8f6ff,0x52613b,2));const sun=new THREE.DirectionalLight(0xfff1cf,2.4);sun.position.set(-12,25,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const grass=mat(0x428b3c),lineMat=mat(0xf3f1d9),white=mat(0xffffff),blue=mat(0x1875db),red=mat(0xd74337),skin=mat(0xc98759),dark=mat(0x25232a),ballmat=mat(0xf5f2df,.5),wood=mat(0x80502b),leaf=mat(0x27743a);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(120,90),mat(0x477d37));ground.rotation.x=-Math.PI/2;ground.position.y=-.16;ground.receiveShadow=true;scene.add(ground);
+const field=new THREE.Mesh(new THREE.PlaneGeometry(48,30),grass);field.rotation.x=-Math.PI/2;field.receiveShadow=true;scene.add(field);
+for(let i=0;i<10;i++){let stripe=new THREE.Mesh(new THREE.PlaneGeometry(4.8,30),mat(i%2?0x438d3d:0x3d8437));stripe.rotation.x=-Math.PI/2;stripe.position.set(-21.6+i*4.8,.008,0);scene.add(stripe)}
+function line(x,z,w,h){let m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),lineMat);m.rotation.x=-Math.PI/2;m.position.set(x,.025,z);scene.add(m)}
+line(0,-15,48,.12);line(0,15,48,.12);line(-24,0,.12,30);line(24,0,.12,30);line(0,0,.12,30);let circle=new THREE.Mesh(new THREE.RingGeometry(4.8,4.92,64),lineMat);circle.rotation.x=-Math.PI/2;circle.position.y=.03;scene.add(circle);
+function goal(x,dir){let g=new THREE.Group();let postmat=mat(0xf4f0df);for(let z of [-3,3]){let p=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,3.2,10),postmat);p.position.set(x,1.6,z);p.castShadow=true;g.add(p)}let bar=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,6,10),postmat);bar.rotation.x=Math.PI/2;bar.position.set(x,3.2,0);g.add(bar);let net=new THREE.Mesh(new THREE.BoxGeometry(.8,3,6),new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.18}));net.position.set(x+dir*.4,1.5,0);g.add(net);scene.add(g)}goal(-25,1);goal(25,-1);
+// kampung scenery
+function tree(x,z){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.35,2.8,7),wood);trunk.position.set(x,1.4,z);trunk.castShadow=true;scene.add(trunk);for(let i=0;i<5;i++){let crown=new THREE.Mesh(new THREE.SphereGeometry(1.25,9,7),leaf);crown.position.set(x+Math.sin(i*1.3)*.65,3+Math.cos(i)*.3,z+Math.cos(i*1.3)*.65);crown.scale.set(1,.75,1);crown.castShadow=true;scene.add(crown)}}
+for(let i=0;i<18;i++){let x=(i%2?1:-1)*(29+Math.random()*14),z=-35+i*4;tree(x,z)}
+function house(x,z,c){let g=new THREE.Group();let b=new THREE.Mesh(new THREE.BoxGeometry(5,3.1,4),mat(c));b.position.y=1.55;g.add(b);let roof=new THREE.Mesh(new THREE.ConeGeometry(4.1,2.2,4),mat(0x88472c));roof.rotation.y=Math.PI/4;roof.position.y=4.1;g.add(roof);g.position.set(x,0,z);scene.add(g)}house(-35,-10,0xe2c99d);house(36,14,0xd9d2b7);house(-37,20,0xc9d8b1);
+function makePlayer(color,x,z,name,keeper=false){let g=new THREE.Group();const shirt=new THREE.Mesh(new THREE.CylinderGeometry(.52,.7,1.25,10),mat(color));shirt.position.y=1.18;shirt.castShadow=true;g.add(shirt);let shorts=new THREE.Mesh(new THREE.BoxGeometry(.9,.38,.58),mat(0x20242c));shorts.position.y=.38;g.add(shorts);for(let s of [-1,1]){let leg=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.7,8),skin);leg.position.set(s*.25,-.05,0);leg.castShadow=true;g.add(leg);let shoe=new THREE.Mesh(new THREE.BoxGeometry(.27,.16,.42),dark);shoe.position.set(s*.25,-.42,-.1);g.add(shoe);let arm=new THREE.Mesh(new THREE.CylinderGeometry(.12,.15,.8,8),skin);arm.position.set(s*.62,1.25,0);arm.rotation.z=s*.25;g.add(arm)}// detached floating head: deliberate visible air gap, no neck
+let head=new THREE.Group();let skull=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),skin);skull.scale.set(1,.92,.9);skull.castShadow=true;head.add(skull);let hair=new THREE.Mesh(new THREE.SphereGeometry(.49,12,8,0,Math.PI*2,0,Math.PI*.48),dark);hair.position.y=.18;head.add(hair);for(let s of [-1,1]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.055,8,6),dark);eye.position.set(s*.17,.02,.42);head.add(eye)}let mouth=new THREE.Mesh(new THREE.BoxGeometry(.16,.035,.025),dark);mouth.position.set(0,-.17,.43);head.add(mouth);head.position.y=2.18;g.add(head);g.userData={head,baseY:2.18,name,keeper};g.position.set(x,0,z);scene.add(g);return g}
+const players=[],opponents=[];let userTeam='FC Kampung Cibodas';let colors=[0x1875db,0x16a0a2,0x244dbe,0x167dba,0x2358a0];let names=['ROFIQ','UJANG','DODI','JAKA','RANGGA'];for(let i=0;i<5;i++){players.push(makePlayer(colors[i],-9+(i%3)*-2,(i-2)*4,names[i],i===0))}for(let i=0;i<5;i++){opponents.push(makePlayer(0xc93c32,9+(i%3)*2,(i-2)*4,['ASEP','BAGAS','TOTO','RUDI','GILANG'][i],i===0))}
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.38,20,16),ballmat);ball.position.set(0,.4,0);ball.castShadow=true;scene.add(ball);let ballVel=new THREE.Vector3();let active=0,score=[0,0],energy=0,stamina=100,playing=false,paused=false,timeLeft=120,goalFreeze=0,skillFx=0;const keys={};let touchMove={};
+let mpSocket=null,mpOnline=false,mpHost=false,mpRoom='',mpServer='',mpLastSend=0,mpRemoteInput={x:0,z:0,sprint:false},mpLastState=null;
+function updateScore(){document.querySelector('#score').textContent=score[0]+' - '+score[1]}function banner(t){let b=document.querySelector('#banner');b.textContent=t;b.style.opacity=1;setTimeout(()=>b.style.opacity=0,1400)}
+function nearestPlayer(){let d=1e9,idx=0;players.forEach((p,i)=>{let v=p.position.distanceTo(ball.position);if(v<d){d=v;idx=i}});active=idx;document.querySelector('#active').textContent=names[idx]}
+function action(type){if(mpOnline&&!mpHost){if(mpSocket&&mpSocket.readyState===1)mpSocket.send(JSON.stringify({type:'action',action:type}));return;}if(type==='skill'){useSuperSkill();return;}if(!playing||paused||goalFreeze>0)return;let p=players[active],toGoal=new THREE.Vector3(1,0,0);let d=p.position.distanceTo(ball.position);if(type==='pass'||type==='shoot'||type==='skill'){if(d<2.7){let dir=toGoal.clone();if(type==='pass'){let mate=players[(active+1)%5];dir.set(mate.position.x-p.position.x,0,mate.position.z-p.position.z).normalize();ballVel.copy(dir.multiplyScalar(10));}else if(type==='skill'&&energy>=35){energy-=35;ballVel.copy(dir.multiplyScalar(25));skillFx=1.2;banner('TENDANGAN GELEDEK! ⚡');}else{ballVel.copy(dir.multiplyScalar(type==='shoot'?18:13));if(type==='shoot')energy=Math.min(100,energy+12)}ballVel.y=type==='skill'?5:2.2;ball.position.y=.55;}}}
+function moveVector(){let x=0,z=0;if(keys.KeyA||keys.ArrowLeft||touchMove.left)x--;if(keys.KeyD||keys.ArrowRight||touchMove.right)x++;if(keys.KeyW||keys.ArrowUp||touchMove.up)z--;if(keys.KeyS||keys.ArrowDown||touchMove.down)z++;return new THREE.Vector3(x,0,z).normalize()}
+window.addEventListener('keydown',e=>{keys[e.code]=true;if(['KeyJ','KeyK','KeyQ','KeyE','KeyP'].includes(e.code))e.preventDefault();if(e.code==='KeyJ')action('pass');if(e.code==='KeyK')action('shoot');if(e.code==='KeyQ')action('skill');if(e.code==='KeyE'){nearestPlayer()}if(e.code==='KeyP')togglePause()});window.addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();touchMove[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>touchMove[k]=false))});document.querySelectorAll('[data-act]').forEach(b=>{let a=b.dataset.act;b.addEventListener('pointerdown',e=>{e.preventDefault();if(a==='sprint')keys.ShiftLeft=true;else action(a)});b.addEventListener('pointerup',()=>{if(a==='sprint')keys.ShiftLeft=false})});
+function togglePause(){if(!playing)return;paused=!paused;document.querySelector('#pausecover').style.display=paused?'grid':'none';document.querySelector('#pause').textContent=paused?'▶ LANJUT':'Ⅱ PAUSE'}document.querySelector('#pause').onclick=togglePause;
+function reset(){score=[0,0];timeLeft=120;energy=0;ball.position.set(0,.4,0);ballVel.set(0,0,0);players.forEach((p,i)=>p.position.set(-9-(i%3)*2,(0),(i-2)*4));opponents.forEach((p,i)=>p.position.set(9+(i%3)*2,0,(i-2)*4));updateScore()}document.querySelector('#restart').onclick=reset;
+document.querySelector('#how').onclick=()=>{let h=document.querySelector('#howtext');h.style.display=h.style.display==='none'?'block':'none'};
+
+const skillNames=['Tendangan Geledek','Tendangan Api','Tendangan Pisang','Tendangan Harimau','Tendangan Meteor','Tendangan Naga','Tendangan Tornado','Tendangan Roket','Tendangan Salto','Tendangan Komet','Tendangan Jarak Jauh','Tendangan Kembar','Sundulan Banteng','Sundulan Meteor','Dribbling Bayangan','Dribbling Kilat','Lompatan Super','Sliding Petir','Tangkapan Tembok Baja','Kiper Harimau','Kiper Petir','Kiper Superman','Kiper Tornado'];
+const skillSelect=document.querySelector('#skillpick');
+skillNames.forEach((n,i)=>{let o=document.createElement('option');o.value=n;o.textContent=n;skillSelect.appendChild(o)});
+let gameMode='quick',career=JSON.parse(localStorage.getItem('bbd_career')||'{"played":0,"wins":0,"points":0,"titles":0}'),tourneyMatch=0,tourneyWins=0;
+function showProgress(){document.querySelector('#progress').textContent='KARIER • Main: '+career.played+' | Menang: '+career.wins+' | Poin: '+career.points+' | Gelar: '+career.titles+(gameMode==='tournament'?' • Turnamen: '+(tourneyMatch+1)+'/3':'');}
+document.querySelector('#mode').onchange=e=>{gameMode=e.target.value;showProgress()};
+document.querySelector('#online').onclick=()=>{let n=document.querySelector('#onlineinfo');n.style.display=n.style.display==='none'?'block':'none'};
+showProgress();
+function useSuperSkill(){
+ if(!playing||paused||goalFreeze>0)return;
+ const p=players[active],name=skillSelect.value,d=p.position.distanceTo(ball.position);
+ const isShot=name.startsWith('Tendangan')||name.startsWith('Sundulan');
+ if(energy<35){banner('ENERGI BELUM CUKUP');return}
+ if(d>3.2){banner('DEKATI BOLA DULU!');return}
+ energy-=35;let dir=new THREE.Vector3(1,0,0),power=24,arc=4.5;
+ if(name.includes('Pisang')){dir.z=(Math.random()>.5?1:-1)*.85;power=20}
+ if(name.includes('Jarak Jauh'))power=29;
+ if(name.includes('Roket')||name.includes('Geledek')||name.includes('Petir'))power=32;
+ if(name.includes('Salto')||name.includes('Meteor')||name.includes('Komet'))arc=8;
+ if(name.includes('Kembar')){power=28;banner('JURUS KOMBINASI: '+name.toUpperCase())}
+ else banner(name.toUpperCase()+'!');
+ if(name.startsWith('Dribbling')||name.includes('Lompatan')||name.includes('Sliding')){
+   p.position.x=Math.min(22,p.position.x+2.4);ball.position.x=Math.min(24,ball.position.x+1.6);ballVel.set(8,2,0);
+ } else if(name.startsWith('Tangkapan')||name.startsWith('Kiper')){
+   ballVel.set(0,Math.max(3,Math.abs(ballVel.y)+2),0);ball.position.x=Math.max(-22,Math.min(22,ball.position.x-1.5));
+ } else {ballVel.copy(dir.normalize().multiplyScalar(power));ballVel.y=arc;}
+ const colorsFx=name.includes('Api')?0xff5429:name.includes('Geledek')||name.includes('Petir')?0x5bdcff:name.includes('Naga')?0x4cff86:0xffdf64;
+ const glow=new THREE.PointLight(colorsFx,7,10);glow.position.copy(ball.position);scene.add(glow);setTimeout(()=>scene.remove(glow),650);
+ skillFx=.8;
+}
+
+
+const mpStatus=document.querySelector('#mpstatus');
+function mpSetStatus(t){mpStatus.textContent=t}
+function mpSend(o){if(mpSocket&&mpSocket.readyState===1)mpSocket.send(JSON.stringify(o))}
+function mpConnect(){
+ const url=document.querySelector('#serverurl').value.trim(); const room=document.querySelector('#roomcode').value.trim().toUpperCase();
+ if(!/^wss:\/\//i.test(url) && !/^ws:\/\//i.test(url)){mpSetStatus('Masukkan alamat server ws:// atau wss:// yang aktif.');return}
+ if(mpSocket)mpSocket.close();mpServer=url;localStorage.setItem('bbd_mp_server',url);mpSetStatus('Menghubungkan ke server...');
+ try{mpSocket=new WebSocket(url)}catch(e){mpSetStatus('Alamat server tidak valid.');return}
+ mpSocket.onopen=()=>{mpSend({type:'join',room:room||null,name:document.querySelector('#team').value});mpSetStatus('Terhubung. Menunggu room...')};
+ mpSocket.onmessage=(ev)=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}
+  if(m.type==='joined'){mpOnline=true;mpHost=m.slot===0;mpRoom=m.room;document.querySelector('#roomcode').value=m.room;mpSetStatus('Room '+m.room+' • '+(mpHost?'Kamu HOST, bagikan kode ke teman.':'Kamu PEMAIN 2.'));document.querySelector('#home').textContent=mpHost?'TIM BIRU':'TIM MERAH';document.querySelector('#away').textContent=mpHost?'TIM MERAH':'TIM BIRU';document.querySelector('#menu').style.display='none';playing=true;gameMode='online';reset();}
+  else if(m.type==='waiting')mpSetStatus('Room '+m.room+' dibuat. Menunggu pemain kedua...');
+  else if(m.type==='ready'){mpSetStatus('Pemain kedua bergabung! Pertandingan online siap.');banner('MATCH ONLINE!');}
+  else if(m.type==='state'&&!mpHost){applyRemoteState(m.state)}
+  else if(m.type==='input'&&mpHost){mpRemoteInput=m.input||{x:0,z:0,sprint:false}}
+  else if(m.type==='action'&&mpHost){remoteAction(m.action)}
+  else if(m.type==='peer_left'){mpSetStatus('Lawan terputus. Menunggu pemain pengganti...');}
+  else if(m.type==='error'){mpSetStatus('Server: '+m.message)}
+ };
+ mpSocket.onerror=()=>mpSetStatus('Gagal terhubung. Periksa URL server dan internet.');
+ mpSocket.onclose=()=>{if(mpOnline)mpSetStatus('Koneksi terputus.');mpOnline=false;mpHost=false;};
+}
+function applyRemoteState(st){if(!st)return;mpLastState=st;
+ if(st.host){players[0].position.set(st.host.x,0,st.host.z)}
+ if(st.guest){opponents[0].position.set(st.guest.x,0,st.guest.z)}
+ if(st.ball){ball.position.set(st.ball.x,st.ball.y,st.ball.z);ballVel.set(st.ball.vx,st.ball.vy,st.ball.vz)}
+ if(st.score){score=st.score;updateScore()} if(Number.isFinite(st.time))timeLeft=st.time;
+}
+function remoteAction(type){if(!playing||paused)return;let p=opponents[0],d=p.position.distanceTo(ball.position);if(type==='skill'){if(energy<35||d>3.2)return;energy-=35;ballVel.set(-29,6,(Math.random()-.5)*5);banner('JURUS ONLINE!');return;}if(d>2.8)return;let dir=new THREE.Vector3(-1,0,0);if(type==='pass')dir.set(-.2,0,(Math.random()-.5)*.9).normalize();ballVel.copy(dir.multiplyScalar(type==='shoot'?18:11));ballVel.y=2.2;ball.position.y=.55;}
+document.querySelector('#online').onclick=()=>{let n=document.querySelector('#onlineinfo'),b=document.querySelector('#mpbox');n.style.display='block';b.style.display=b.style.display==='block'?'none':'block'};
+document.querySelector('#serverurl').value=localStorage.getItem('bbd_mp_server')||'';
+document.querySelector('#mpconnect').onclick=mpConnect;
+document.querySelector('#mpclose').onclick=()=>{if(mpSocket)mpSocket.close();mpOnline=false;mpSetStatus('Koneksi ditutup.');document.querySelector('#menu').style.display='grid';playing=false};
+
+document.querySelector('#start').onclick=()=>{userTeam=document.querySelector('#team').value;gameMode=document.querySelector('#mode').value;tourneyMatch=0;tourneyWins=0;document.querySelector('#home').textContent=userTeam.replace('FC ','').toUpperCase().slice(0,11);document.querySelector('#away').textContent=gameMode==='career'?'KARIER FC':gameMode==='tournament'?'TURNAMEN':'RIVAL DESA';document.querySelector('#menu').style.display='none';playing=true;applyField(document.querySelector('#field').value);reset()};
+function applyField(name){let colors={'Desa Hijau':0x428b3c,'Tanah Coklat':0x9a7046,'Becek Habis Hujan':0x4e5940,'Tengah Sawah':0x648c42,'Pinggir Sungai':0x528b75,'Tanah Berdebu':0xb39a6b,'Hujan Deras':0x435c50,'Rumput Liar':0x477d32,'Berbatu':0x777568,'Permukiman Kampung':0x64834b,'Perbukitan':0x4e8b4b,'Malam 17 Agustus':0x243b39};grass.color.setHex(colors[name]||0x428b3c);if(name==='Malam 17 Agustus'){scene.background.set(0x101b36);scene.fog.color.set(0x101b36);sun.intensity=.55}else{scene.background.set(0x9bc8df);scene.fog.color.set(0x9bc8df);sun.intensity=2.4}if(name==='Hujan Deras'){scene.fog.near=18;scene.fog.far=65}else{scene.fog.near=38;scene.fog.far=95}}
+
+function finishMatch(){
+ const won=score[0]>score[1];
+ if(gameMode==='career'){
+  career.played++;if(won){career.wins++;career.points+=3}else if(score[0]===score[1])career.points++;
+  if(career.wins>0&&career.wins%5===0)career.titles++;
+  localStorage.setItem('bbd_career',JSON.stringify(career));
+  banner(won?'KARIER: MENANG! +3 POIN':'KARIER: SELESAI');showProgress();
+ }else if(gameMode==='tournament'){
+  if(won)tourneyWins++;tourneyMatch++;
+  if(tourneyMatch>=3){if(tourneyWins>=2){career.titles++;localStorage.setItem('bbd_career',JSON.stringify(career));banner('JUARA TURNAMEN DESA! 🏆')}else banner('TURNAMEN SELESAI');tourneyMatch=0;tourneyWins=0}
+  else {banner('BABAK '+(tourneyMatch===1?'SEMIFINAL':'FINAL')+' BERIKUTNYA');setTimeout(()=>{score=[0,0];updateScore();timeLeft=120;playing=true;resetPositionsOnly();showProgress()},1800)}
+ }
+}
+function resetPositionsOnly(){ball.position.set(0,.4,0);ballVel.set(0,0,0);players.forEach((p,i)=>p.position.set(-9-(i%3)*2,0,(i-2)*4));opponents.forEach((p,i)=>p.position.set(9+(i%3)*2,0,(i-2)*4))}
+
+let last=performance.now();function animate(now){
+ requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+ if(playing&&!paused){
+  if(mpOnline&&!mpHost){
+   const p=opponents[0],mv=moveVector(),sprint=keys.ShiftLeft||keys.ShiftRight;
+   p.position.addScaledVector(mv,(sprint?8.2:5.2)*dt);p.position.x=THREE.MathUtils.clamp(p.position.x,-23,23);p.position.z=THREE.MathUtils.clamp(p.position.z,-13.5,13.5);
+   if(mv.lengthSq()>0)p.rotation.y=Math.atan2(mv.x,mv.z);
+   if(now-mpLastSend>45){mpLastSend=now;mpSend({type:'input',input:{x:mv.x,z:mv.z,sprint:!!sprint}})}
+  } else {
+   if(goalFreeze>0)goalFreeze-=dt;else{
+    timeLeft-=dt;if(timeLeft<=0){timeLeft=0;playing=false;banner('PERTANDINGAN SELESAI');finishMatch()}
+    const p=players[active],mv=moveVector(),sprint=keys.ShiftLeft||keys.ShiftRight,speed=sprint&&stamina>0?8.4:5.4;
+    if(sprint)stamina=Math.max(0,stamina-22*dt);else stamina=Math.min(100,stamina+12*dt);
+    p.position.addScaledVector(mv,speed*dt);p.position.x=THREE.MathUtils.clamp(p.position.x,-23,23);p.position.z=THREE.MathUtils.clamp(p.position.z,-13.5,13.5);
+    if(mv.lengthSq()>0){p.rotation.y=Math.atan2(mv.x,mv.z);p.userData.head.rotation.z=Math.sin(now*.012)*.035}
+    if(mpOnline&&mpHost){const ri=mpRemoteInput,rv=new THREE.Vector3(ri.x||0,0,ri.z||0);opponents[0].position.addScaledVector(rv,(ri.sprint?8.2:5.2)*dt);opponents[0].position.x=THREE.MathUtils.clamp(opponents[0].position.x,-23,23);opponents[0].position.z=THREE.MathUtils.clamp(opponents[0].position.z,-13.5,13.5)}
+    players.forEach((pl,i)=>{if(i!==active){let v=ball.position.clone();v.x-=2.5;v.sub(pl.position);if(v.length()>3)pl.position.addScaledVector(v.normalize(),2.6*dt)}});
+    opponents.forEach((op,i)=>{if(mpOnline&&mpHost&&i===0)return;let v=ball.position.clone();v.x+=1.4;v.sub(op.position);if(v.length()>1.4)op.position.addScaledVector(v.normalize(),(i===0?3.7:2.7)*dt);op.rotation.y=Math.atan2(-v.x,-v.z);if(op.position.distanceTo(ball.position)<1.35&&Math.random()<.025){ballVel.x=-8;ballVel.z=(Math.random()-.5)*6;ballVel.y=2}});
+    const near=p.position.distanceTo(ball.position);if(near<1.45&&mv.lengthSq()>0&&ball.position.y<1.5){ballVel.addScaledVector(new THREE.Vector3(mv.x,0,mv.z),8*dt);ball.position.x+=mv.x*.035;ball.position.z+=mv.z*.035}
+    if(mpOnline&&mpHost&&opponents[0].position.distanceTo(ball.position)<1.45&&Math.hypot(mpRemoteInput.x||0,mpRemoteInput.z||0)>.05&&ball.position.y<1.5){ballVel.addScaledVector(new THREE.Vector3(-(mpRemoteInput.x||0),0,mpRemoteInput.z||0),7*dt)}
+    ballVel.y-=9.8*dt;ball.position.addScaledVector(ballVel,dt);
+    if(ball.position.y<.38){ball.position.y=.38;if(ballVel.y<-.8)ballVel.y*=-.36;else ballVel.y=0;ballVel.x*=.985;ballVel.z*=.985}
+    if(Math.abs(ball.position.z)>14.5){ball.position.z=Math.sign(ball.position.z)*14.5;ballVel.z*=-.65}
+    if(ball.position.x>25.1||ball.position.x< -25.1){const side=ball.position.x>0?0:1;if(Math.abs(ball.position.z)<3.1&&ball.position.y<3.3){score[side]++;updateScore();banner('GOOOOL!');goalFreeze=2.2;ball.position.set(0,.4,0);ballVel.set(0,0,0);energy=Math.min(100,energy+20)}else{ball.position.x=Math.sign(ball.position.x)*24.7;ballVel.x*=-.65}}
+    ball.rotation.x+=ballVel.z*dt*1.5;ball.rotation.z-=ballVel.x*dt*1.5;energy=Math.min(100,energy+dt*1.3);
+    document.querySelector('#clock').textContent='0'+Math.floor(timeLeft/60)+':'+String(Math.floor(timeLeft%60)).padStart(2,'0');document.querySelector('#stamina').textContent=Math.round(stamina);document.querySelector('#energy').textContent=Math.round(energy);
+   }
+   if(mpOnline&&mpHost&&now-mpLastSend>45){mpLastSend=now;mpSend({type:'state',state:{host:{x:players[active].position.x,z:players[active].position.z},guest:{x:opponents[0].position.x,z:opponents[0].position.z},ball:{x:ball.position.x,y:ball.position.y,z:ball.position.z,vx:ballVel.x,vy:ballVel.y,vz:ballVel.z},score:score,time:timeLeft}})}
+  }
+ }
+ if(mpOnline&&!mpHost&&mpLastState){document.querySelector('#clock').textContent='0'+Math.floor(timeLeft/60)+':'+String(Math.floor(timeLeft%60)).padStart(2,'0')}
+ if(skillFx>0){skillFx-=dt;let glow=new THREE.PointLight(0x53d9ff,5,7);glow.position.copy(ball.position);scene.add(glow);setTimeout(()=>scene.remove(glow),30)}
+ const target=new THREE.Vector3(ball.position.x*.25,13,ball.position.z+20);camera.position.lerp(target,.035);camera.lookAt(ball.position.x*.25,0,ball.position.z*.15);renderer.render(scene,camera)
+}requestAnimationFrame(animate);
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
