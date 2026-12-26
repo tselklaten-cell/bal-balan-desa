@@ -1,0 +1,32 @@
+name: Build Bal Balan Desa APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ambil project
+        uses: actions/checkout@v4
+
+      - name: Siapkan Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build APK
+        run: |
+          if [ -d "BalBalanDesa_Android" ]; then
+            cd BalBalanDesa_Android
+          fi
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Simpan APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bal-Balan-Desa-APK
+          path: "**/build/outputs/apk/debug/*.apk"
