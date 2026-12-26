@@ -1,4 +1,3 @@
-
 name: Build Bal Balan Desa APK
 
 on:
@@ -18,26 +17,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Extract project ZIP
         run: |
           mkdir project
           unzip -o "BalBalanDesa_Project_by_Mas_Rofiq_APK_Build_and_Server.zip" -d project
-          find project -name gradlew -type f
 
       - name: Build APK
         run: |
-          GRADLE_FILE=$(find project -name gradlew -type f | head -n 1)
-          if [ -z "$GRADLE_FILE" ]; then
-            echo "File gradlew tidak ditemukan"
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$GRADLE_FILE")
-          cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          cd project/BalBalanDesa_Android
+          gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Bal-Balan-Desa-APK
-          path: project/**/build/outputs/apk/debug/*.apk
+          path: project/BalBalanDesa_Android/app/build/outputs/apk/debug/*.apk
