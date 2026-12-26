@@ -1,3 +1,4 @@
+
 name: Build Bal Balan Desa APK
 
 on:
@@ -20,7 +21,7 @@ jobs:
       - name: Extract project ZIP
         run: |
           mkdir project
-          unzip -o "BalBalanDesa_Project_by_Mas_Rofiq_APK_Build_and_Server (1)(2).zip" -d project
+          unzip -o "BalBalanDesa_Project_by_Mas_Rofiq_APK_Build_and_Server.zip" -d project
           find project -name gradlew -type f
 
       - name: Build APK
